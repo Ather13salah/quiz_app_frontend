@@ -45,7 +45,6 @@ export class Auth {
   async logOut() {
     return handleRequest("/auth/logout", {
       method: "POST",
-      
     });
   }
   async resetPassword(name, password) {
@@ -58,10 +57,42 @@ export class Auth {
       }),
     });
   }
+  async checkAuth() {
+    return handleRequest("/check-auth", {
+      method: "GET",
+    });
+  }
 }
-export class QuizManager {}
+export class QuizManager {
+  async getQuestions(category) {
+    return handleRequest(`/quiz/quiz-questions?category=${category}`, {
+      method: "GET",
+    });
+  }
+  async submit(answers) {
+    return handleRequest(`/quiz/submit`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(answers),
+    });
+  }
+}
 
-export const userInfo = async() =>{
-  return handleRequest('/protected/profile',{method:"GET"})
+export const userInfo = async (user_id) => {
+  return handleRequest(`/profile/user-info?user_id=${user_id}`, {
+    method: "GET",
+  });
+};
 
-} 
+export function getUserID() {
+  const cookies = document.cookie.split(";");
+  for (let cookie of cookies) {
+    cookie = cookie.trim();
+    if (cookie.startsWith("user_id")) {
+      return cookie.split("=")[1];
+    }
+  }
+  return null;
+}

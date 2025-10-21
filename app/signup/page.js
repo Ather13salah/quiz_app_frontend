@@ -44,7 +44,7 @@ function page() {
       setError(signUp.error);
       setLoading(false);
     } else {
-      document.cookie = `user_id=${response.id}; path=/; secure; samesite=None; max-age=43200`;
+      document.cookie = `user_id=${signUp.id}; path=/; secure; samesite=None; max-age=43200`;
 
       router.push("/");
     }
