@@ -64,8 +64,8 @@ export class Auth {
   }
 }
 export class QuizManager {
-  async getQuestions(category) {
-    return handleRequest(`/quiz/quiz-questions?category=${category}`, {
+  async getQuestions(category,level) {
+    return handleRequest(`/quiz/quiz-questions?category=${category}&level=${level}`, {
       method: "GET",
     });
   }

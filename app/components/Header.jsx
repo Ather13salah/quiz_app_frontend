@@ -11,12 +11,14 @@ import {
 import { Auth, getUserID, userInfo } from "./quiz_manager";
 import { useState,useEffect } from "react";
 import { useRouter } from "next/navigation";
-function Header({}) {
+import { toast } from "sonner";
+function Header() {
   const [userId, setUserId] = useState("");
   const [user, setUser] = useState({});
   const router = useRouter()
   const auth = new Auth();
   let name = user?.username;
+  
 
   const handleLogout = async () => {
     const request = await auth.logOut();
@@ -32,7 +34,7 @@ function Header({}) {
     const get = async () => {
       if (!userId) return;
       const u = await userInfo(userId);
-      if (u?.error) console.log(u?.error);
+      if (u?.error) toast(u?.error);
       setUser(u.user);
     };
     get();

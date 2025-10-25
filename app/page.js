@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import MainContent from "./components/MainContent";
 import { Auth } from "./components/quiz_manager";
 export default function Home() {
@@ -16,7 +16,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative w-screen h-screen">
+    <div className=" w-screen h-screen">
       <MainContent />
     </div>
   );

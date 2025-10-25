@@ -1,37 +1,41 @@
 "use client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { getUserID, QuizManager } from "../components/quiz_manager";
+import Result from "../components/Result";
+import { toast } from "sonner";
+import NoQuestions from "../components/NoQuestions";
+import useCounter from "../components/Counter";
 function page() {
   const searchParams = useSearchParams();
   const category = searchParams.get("category");
   const rawColor = searchParams.get("color");
+  const level = searchParams.get("level");
   const color = decodeURIComponent(rawColor);
   const [questions, setQuestions] = useState([]);
   const quizManager = new QuizManager();
   const [answers, setAnswers] = useState({});
   const [currentQuestion, setCurrentQuestion] = useState(0); // ✅ state
   const [userId, setUserId] = useState(""); // ✅ state
-  const [result, setResult] = useState(false); // ✅ state
   const [loading, setLoading] = useState(false); // ✅ state
   const [resultInfo, setResultInfo] = useState({}); // ✅ state
-  const router = useRouter();
+  const [result, setResult] = useState(false); // ✅ state
+  const {timer,reset} = useCounter();
 
-  useEffect(()=>{
-    setUserId(getUserID())
-  },[])
+  useEffect(() => {
+    setUserId(getUserID());
+  }, []);
   useEffect(() => {
     const get = async () => {
       setLoading(true);
-      const questions = await quizManager.getQuestions(category);
+      const questions = await quizManager.getQuestions(category, level);
       if (questions.error) {
         console.log(questions.error);
         setLoading(false);
         return;
       }
       setLoading(false);
-
       setQuestions(questions.questions);
     };
     get();
@@ -47,31 +51,43 @@ function page() {
     }));
   };
   const handleSubmit = async () => {
-    let payload = {user_id:userId, category: category, answers: { ...answers } };
+    let payload = {
+      user_id: userId,
+      category: category,
+      level: level,
+      answers: { ...answers },
+    };
     setLoading(true);
     const submitQuiz = await quizManager.submit(payload);
     if (submitQuiz.error) {
-      console.log(submitQuiz.error);
+      toast(submitQuiz.error);
       setLoading(false);
-
       return;
     }
     setLoading(false);
-
     setResult(true);
     setResultInfo(submitQuiz);
   };
   const handleNext = () => {
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion((prev) => prev + 1);
+      reset();
     }
   };
   const handlePrev = () => {
     if (currentQuestion <= questions.length - 1) {
       setCurrentQuestion((prev) => prev - 1);
+      reset()
     }
   };
+  useEffect(() => {
+    if (timer === 0) {
+      setCurrentQuestion(prev => prev+1)
+      reset() 
+    }
+  }, [timer]);
 
+  
   return (
     <div className="w-screen h-screen items-center flex justify-center flex-col">
       {loading ? (
@@ -80,34 +96,22 @@ function page() {
         </div>
       ) : result ? (
         <>
-          <div style={{ color: color }} className="text-4xl font-bold">
-            Congratulations
-          </div>
-          <div className={`text-xl  text-gray-400`}>Category: {category}</div>
-
-          <div className="w-full flex justify-center flex-col items-center">
-            youn answered{" "}
-            <div style={{ color: color }} className="font-bold text-3xl">
-              {resultInfo?.score}/{questions.length}
-              <br />
-              {resultInfo?.percentage}%
-            </div>
-            question correct
-          </div>
-          <button
-            style={{ backgroundColor: color }}
-            className="w-60 h-12 text-white cursor-pointer rounded-full mt-5 "
-            onClick={() => {
-              router.push("/");
-            }}
-          >
-            Back to Home
-          </button>
+          <Result category={category} color={color} resultInfo={resultInfo} />
         </>
-      ) : (
+      ) : questions?.length > 0 ? (
         <>
-          <div style={{ color: color }} className={`text-2xl    font-bold`}>
-            Category: {category}
+          <div
+            style={{ color: color }}
+            className={`text-2xl flex flex-col   font-bold`}
+          >
+            Category: {category}{" "}
+            <div className="text-center ">
+              Level:{" "}
+              {level === "mid"
+                ? "Medium"
+                : level.charAt(0).toUpperCase() + level?.slice(1)}
+              <div> Time: {timer}</div>
+            </div>
           </div>
           <div style={{ color: color }} className={`my-2  font-bold text-3xl`}>
             {currentQuestion + 1}/{questions.length}
@@ -172,6 +176,8 @@ function page() {
             )}
           </div>
         </>
+      ) : (
+        <NoQuestions />
       )}
     </div>
   );
