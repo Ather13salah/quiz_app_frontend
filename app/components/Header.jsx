@@ -8,17 +8,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Auth, getUserID, userInfo } from "./quiz_manager";
-import { useState,useEffect } from "react";
+import { Auth, getUserID, userInfo } from "./app_manager";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 function Header() {
   const [userId, setUserId] = useState("");
   const [user, setUser] = useState({});
-  const router = useRouter()
+  const router = useRouter();
   const auth = new Auth();
   let name = user?.username;
-  
 
   const handleLogout = async () => {
     const request = await auth.logOut();
@@ -27,7 +26,7 @@ function Header() {
     }
   };
   useEffect(() => {
-     setUserId(getUserID());
+    setUserId(getUserID());
   }, []);
 
   useEffect(() => {
@@ -55,7 +54,8 @@ function Header() {
             <DropdownMenuLabel>My account</DropdownMenuLabel>
             <DropdownMenuGroup className={`flex justify-start  flex-col`}>
               <DropdownMenuItem onClick={() => router.push("/profile")}>
-                Name: {name?.charAt(0).toUpperCase() + name?.slice(1)}
+                Name:
+                {name ? name?.charAt(0).toUpperCase() + name?.slice(1) : ""}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/profile")}>
                 E-mail: {user?.email}

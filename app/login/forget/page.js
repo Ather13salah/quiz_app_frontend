@@ -3,7 +3,7 @@ import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Auth } from "@/app/components/quiz_manager";
+import { Auth } from "@/app/components/app_manager";
 import Logo from "@/app/components/logo";
 function page() {
   const [username, setUserName] = useState("");

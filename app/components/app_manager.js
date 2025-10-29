@@ -57,6 +57,26 @@ export class Auth {
       }),
     });
   }
+  async editProfile(name, email,user_id) {
+    return handleRequest(`/auth/edit-profile?user_id=${user_id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+      }),
+    });
+  }
+  async resetPassword(name, password) {
+    return handleRequest("/auth/forget-passw", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        password: password,
+      }),
+    });
+  }
   async checkAuth() {
     return handleRequest("/check-auth", {
       method: "GET",
@@ -66,6 +86,11 @@ export class Auth {
 export class QuizManager {
   async getQuestions(category,level) {
     return handleRequest(`/quiz/quiz-questions?category=${category}&level=${level}`, {
+      method: "GET",
+    });
+  }
+  async getHistory(user_id) {
+    return handleRequest(`/profile/get-history?user_id=${user_id}`, {
       method: "GET",
     });
   }

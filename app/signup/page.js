@@ -3,7 +3,7 @@ import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import Link from "next/link";
-import { Auth } from "../components/quiz_manager";
+import { Auth } from "../components/app_manager";
 import { useRouter } from "next/navigation";
 import Logo from "../components/logo";
 function page() {
